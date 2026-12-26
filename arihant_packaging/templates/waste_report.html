@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Waste Report | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">QUALITY</p><h1>Waste Report</h1><p class="muted">Waste from Auto Plant, Printing and Gluing only.</p></div></div>
+<div class="report-grid">
+<div class="report-metric"><span>Auto Plant Waste</span><strong>{{ "{:,}".format(row.auto_waste) }}</strong></div>
+<div class="report-metric"><span>Printing Waste</span><strong>{{ "{:,}".format(row.print_waste) }}</strong></div>
+<div class="report-metric"><span>Gluing Waste</span><strong>{{ "{:,}".format(row.glue_waste) }}</strong></div>
+<div class="report-metric total"><span>Total Waste</span><strong>{{ "{:,}".format(total) }}</strong></div>
+</div>
+<div class="note-card"><i class="fa-solid fa-circle-info"></i><div><b>Dispatch exclusion</b><p>Dispatch has no waste field and therefore never contributes to this report.</p></div></div>
+{% endblock %}

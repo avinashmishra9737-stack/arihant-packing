@@ -1,0 +1,1 @@
+Place optional company/product images in this folder.

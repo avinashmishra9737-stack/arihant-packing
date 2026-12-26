@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="login-shell">
+    <div class="login-info">
+        <div class="login-logo"><i class="fa-solid fa-box-open"></i></div>
+        <p class="eyebrow">PRODUCTION CONTROL</p>
+        <h1>Arihant <span>Packaging</span></h1>
+        <p class="lead">Box Production & Tracking Management System</p>
+        <div class="login-flow">
+            <span>Production</span><i class="fa-solid fa-arrow-right"></i>
+            <span>Balance</span><i class="fa-solid fa-arrow-right"></i>
+            <span>Dispatch</span>
+        </div>
+    </div>
+    <div class="login-card">
+        <div class="icon-circle"><i class="fa-solid fa-user-shield"></i></div>
+        <h2>Admin Login</h2>
+        <p class="muted">Sign in to manage production and dispatch.</p>
+        <form method="POST" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+            <label>Username</label>
+            <div class="input-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input name="username" class="form-control" placeholder="Enter username" autocomplete="username" required>
+            </div>
+            <label>Password</label>
+            <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input name="password" type="password" class="form-control" placeholder="Enter password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary btn-lg w-100 mt-3"><i class="fa-solid fa-right-to-bracket me-2"></i> LOGIN</button>
+        </form>
+        <p class="login-note"><i class="fa-solid fa-shield-halved"></i> Authorized access only</p>
+    </div>
+</div>
+{% endblock %}

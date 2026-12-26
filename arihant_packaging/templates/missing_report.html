@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Missing Report | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">QUALITY</p><h1>Missing Report</h1><p class="muted">Missing quantities from Auto Plant, Printing and Gluing only.</p></div></div>
+<div class="report-grid">
+<div class="report-metric"><span>Auto Plant Missing</span><strong>{{ "{:,}".format(row.auto_missing) }}</strong></div>
+<div class="report-metric"><span>Printing Missing</span><strong>{{ "{:,}".format(row.print_missing) }}</strong></div>
+<div class="report-metric"><span>Gluing Missing</span><strong>{{ "{:,}".format(row.glue_missing) }}</strong></div>
+<div class="report-metric total"><span>Total Missing</span><strong>{{ "{:,}".format(total) }}</strong></div>
+</div>
+<div class="note-card"><i class="fa-solid fa-circle-info"></i><div><b>Dispatch exclusion</b><p>Dispatch has no missing field and therefore never contributes to this report.</p></div></div>
+{% endblock %}

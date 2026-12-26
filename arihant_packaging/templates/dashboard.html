@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Production Dashboard</h1>
+        <p class="muted">Monitor production flow, available box balances and dispatch.</p>
+    </div>
+    <div class="heading-actions">
+        {% if current_role == 'admin' %}
+        <a class="btn btn-primary" href="{{ url_for('production') }}"><i class="fa-solid fa-plus"></i> New Production</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('dispatch') }}"><i class="fa-solid fa-truck-fast"></i> Dispatch</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-industry"></i></div><div><span>Total Auto Planted</span><strong>{{ "{:,}".format(totals.get('auto_planted',0)) }}</strong></div></div>
+    <div class="stat-card"><div class="stat-icon cyan"><i class="fa-solid fa-print"></i></div><div><span>Total Printed</span><strong>{{ "{:,}".format(totals.get('printed',0)) }}</strong></div></div>
+    <div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-layer-group"></i></div><div><span>Total Glued</span><strong>{{ "{:,}".format(totals.get('glued',0)) }}</strong></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-truck-fast"></i></div><div><span>Total Dispatched</span><strong>{{ "{:,}".format(dispatched) }}</strong></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-recycle"></i></div><div><span>Total Waste</span><strong>{{ "{:,}".format(totals.get('waste',0)) }}</strong></div></div>
+    <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-magnifying-glass-minus"></i></div><div><span>Total Missing</span><strong>{{ "{:,}".format(totals.get('missing',0)) }}</strong></div></div>
+</div>
+
+<div class="flow-card">
+    <div class="section-title"><div><p class="eyebrow">PRODUCTION FLOW</p><h3>From Plant to Dispatch</h3></div></div>
+    <div class="production-flow">
+        <div class="flow-step"><div class="flow-icon"><i class="fa-solid fa-industry"></i></div><b>AUTO PLANT</b><small>Production</small></div>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <div class="flow-step"><div class="flow-icon"><i class="fa-solid fa-print"></i></div><b>PRINTING</b><small>Processing</small></div>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <div class="flow-step"><div class="flow-icon"><i class="fa-solid fa-layer-group"></i></div><b>GLUING</b><small>Finishing</small></div>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <div class="flow-step"><div class="flow-icon"><i class="fa-solid fa-boxes-stacked"></i></div><b>AVAILABLE</b><small>Box balance</small></div>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <div class="flow-step"><div class="flow-icon"><i class="fa-solid fa-truck-fast"></i></div><b>DISPATCH</b><small>Delivery</small></div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="panel-card">
+        <div class="section-title"><div><p class="eyebrow">BALANCE</p><h3>Current Available Stock</h3></div></div>
+        {% if balances %}
+        <div class="balance-list">
+            {% for b in balances %}
+            <div class="balance-row"><span><i class="fa-solid fa-box me-2"></i>{{ b.name }}</span><strong>{{ "{:,}".format(b.available) }}</strong></div>
+            {% endfor %}
+        </div>
+        {% else %}<div class="empty-state">No box types found.</div>{% endif %}
+    </div>
+    <div class="panel-card chart-panel">
+        <div class="section-title"><div><p class="eyebrow">TREND</p><h3>Recent Production</h3></div></div>
+        <canvas id="productionChart"></canvas>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="panel-card">
+        <div class="section-title"><div><p class="eyebrow">EFFICIENCY</p><h3>Production Efficiency</h3></div></div>
+        <div class="efficiency-number">{{ efficiency }}%</div>
+        <div class="progress mt-3"><div class="progress-bar" style="width: {{ [efficiency,100]|min }}%"></div></div>
+        <p class="muted mt-2">Dispatched quantity ÷ total Auto Plant quantity. For period-specific analysis use Reports.</p>
+    </div>
+    <div class="panel-card">
+        <div class="section-title"><div><p class="eyebrow">RECENT</p><h3>Recent Production Entries</h3></div><a href="{{ url_for('production_history') }}">View all</a></div>
+        <div class="table-responsive">
+            <table class="table app-table">
+                <thead><tr><th>Date</th><th>Box</th><th>Auto Plant</th><th>Glued</th></tr></thead>
+                <tbody>
+                {% for r in recent %}
+                <tr><td>{{ r.production_date }}</td><td>{{ r.box_name }}</td><td>{{ "{:,}".format(r.auto_planted) }}</td><td>{{ "{:,}".format(r.glued) }}</td></tr>
+                {% else %}<tr><td colspan="4" class="text-center muted">No production yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+<script>
+const chartRows = {{ chart_rows|tojson }};
+new Chart(document.getElementById('productionChart'), {
+    type: 'line',
+    data: {
+        labels: chartRows.map(r => r.production_date),
+        datasets: [
+            {label:'Auto Plant', data:chartRows.map(r=>r.auto_planted), tension:.35},
+            {label:'Printing', data:chartRows.map(r=>r.printed), tension:.35},
+            {label:'Gluing', data:chartRows.map(r=>r.glued), tension:.35}
+        ]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}}
+});
+</script>
+{% endblock %}

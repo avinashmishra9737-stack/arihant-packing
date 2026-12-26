@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dispatch Entry | Arihant Packaging
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <p class="eyebrow">ADMIN ENTRY</p>
+
+        <h1>Dispatch Entry</h1>
+
+        <p class="muted">
+            Dispatch uses cumulative available balance.
+            There are no waste or missing fields here.
+        </p>
+    </div>
+
+    <a
+        class="btn btn-outline-primary"
+        href="{{ url_for('dispatch_history') }}"
+    >
+        <i class="fa-solid fa-list"></i>
+        Dispatch History
+    </a>
+
+</div>
+
+
+<div class="dispatch-layout">
+
+    <form method="post" class="form-card">
+
+        <!-- DATE + BOX TYPE -->
+
+        <div class="form-grid two">
+
+            <div>
+                <label>Date</label>
+
+                <input
+                    class="form-control"
+                    type="date"
+                    name="date"
+                    value="{{ today }}"
+                    required
+                >
+            </div>
+
+
+            <div>
+
+                <label>Box Type</label>
+
+                <select
+                    class="form-select"
+                    name="box_type_id"
+                    id="dispatchBox"
+                    required
+                >
+
+                    <option value="">
+                        Select box type
+                    </option>
+
+                    {% for b in boxes %}
+
+                    <option value="{{ b.id }}">
+                        {{ b.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- BALANCE -->
+
+        <div class="dispatch-balance">
+
+            <div>
+
+                <span>
+                    Previous Available
+                </span>
+
+                <strong id="availableDisplay">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="operator">
+                +
+            </div>
+
+
+            <div>
+
+                <span>
+                    Current New Production
+                </span>
+
+                <strong id="newProductionDisplay">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="operator">
+                =
+            </div>
+
+
+            <div>
+
+                <span>
+                    Total Available
+                </span>
+
+                <strong id="totalDisplay">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- DISPATCH QUANTITY -->
+
+        <div class="form-group-lg">
+
+            <label>
+                Dispatch Quantity
+            </label>
+
+            <input
+                class="form-control form-control-lg"
+                type="number"
+                min="0"
+                name="dispatched_quantity"
+                id="dispatchQty"
+                required
+            >
+
+            <div class="form-hint">
+
+                Maximum available:
+
+                <span id="maxHint">
+                    0
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CLOSING BALANCE -->
+
+        <div class="calculation-box">
+
+            Closing Balance
+
+            <strong id="closingDisplay">
+                0
+            </strong>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="btn btn-primary btn-lg w-100"
+        >
+
+            <i class="fa-solid fa-truck-fast me-2"></i>
+
+            SAVE DISPATCH
+
+        </button>
+
+    </form>
+
+
+    <!-- INFORMATION CARD -->
+
+    <div class="info-card">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+        </div>
+
+
+        <h3>
+            DISPATCH with and for PROFIT!!!
+        </h3>
+
+
+        <p>
+            Here you can dispatch available stocks of a 
+            perticular item box. Only available stock can dispatch. 
+        </p>
+
+
+        <div class="formula">
+
+            Opening Balance + New Production
+            = Total Available
+
+            <br>
+
+            Total Available − Dispatch
+            = Closing Balance
+
+        </div>
+
+
+        <p class="muted small">
+
+            Each production box type will always
+            tracked separately
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+const dispatchBalances = {
+
+{% for b in boxes %}
+
+    "{{ b.id }}": {
+        previous: {{ dispatch_balances[b.id]["previous"] }},
+        newProduction: {{ dispatch_balances[b.id]["new_production"] }},
+        total: {{ dispatch_balances[b.id]["total"] }}
+    }{% if not loop.last %},{% endif %}
+
+{% endfor %}
+
+};
+
+
+const dispatchBox =
+    document.getElementById("dispatchBox");
+
+const availableDisplay =
+    document.getElementById("availableDisplay");
+
+const newProductionDisplay =
+    document.getElementById("newProductionDisplay");
+
+const totalDisplay =
+    document.getElementById("totalDisplay");
+
+const maxHint =
+    document.getElementById("maxHint");
+
+const dispatchQty =
+    document.getElementById("dispatchQty");
+
+const closingDisplay =
+    document.getElementById("closingDisplay");
+
+
+function formatNumber(value) {
+
+    return Number(value || 0)
+        .toLocaleString();
+
+}
+
+
+function updateDispatchBalance() {
+
+    const boxId =
+        dispatchBox.value;
+
+
+    const data =
+        dispatchBalances[boxId];
+
+
+    if (!data) {
+
+        availableDisplay.textContent = "0";
+
+        newProductionDisplay.textContent = "0";
+
+        totalDisplay.textContent = "0";
+
+        maxHint.textContent = "0";
+
+        closingDisplay.textContent = "0";
+
+        return;
+
+    }
+
+
+    const previous =
+        Number(data.previous) || 0;
+
+    const newProduction =
+        Number(data.newProduction) || 0;
+
+    const total =
+        Number(data.total) || 0;
+
+
+    availableDisplay.textContent =
+        formatNumber(previous);
+
+
+    newProductionDisplay.textContent =
+        formatNumber(newProduction);
+
+
+    totalDisplay.textContent =
+        formatNumber(total);
+
+
+    maxHint.textContent =
+        formatNumber(total);
+
+
+    updateClosingBalance();
+
+}
+
+
+function updateClosingBalance() {
+
+    const max =
+        Number(
+            maxHint.textContent.replace(/,/g, "")
+        ) || 0;
+
+
+    const quantity =
+        Number(dispatchQty.value) || 0;
+
+
+    const closing =
+        Math.max(0, max - quantity);
+
+
+    closingDisplay.textContent =
+        formatNumber(closing);
+
+
+    if (quantity > max) {
+
+        dispatchQty.classList.add(
+            "input-error"
+        );
+
+    } else {
+
+        dispatchQty.classList.remove(
+            "input-error"
+        );
+
+    }
+
+}
+
+
+dispatchBox.addEventListener(
+    "change",
+    updateDispatchBalance
+);
+
+
+dispatchQty.addEventListener(
+    "input",
+    updateClosingBalance
+);
+
+
+// Initial calculation
+updateDispatchBalance();
+
+</script>
+
+{% endblock %}

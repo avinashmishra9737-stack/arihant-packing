@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Box Types | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">MASTER DATA</p><h1>Box Types</h1><p class="muted">Manage the packaging box types used in production.</p></div></div>
+<div class="dashboard-grid">
+<div class="form-card">
+<h3>Add Box Type</h3>
+<form method="post"><label>Box Type Name</label><input class="form-control mb-3" name="name" placeholder="e.g. Export Carton" maxlength="120" required><button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Box Type</button></form>
+</div>
+<div class="panel-card"><div class="section-title"><h3>Existing Box Types</h3></div>
+<div class="balance-list">{% for b in boxes %}<div class="balance-row"><span><i class="fa-solid fa-box me-2"></i>{{ b.name }}</span><form method="post" action="{{ url_for('delete_box_type',box_id=b.id) }}" onsubmit="return confirm('Delete this box type?')"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></div>{% else %}<div class="empty-state">No box types.</div>{% endfor %}</div>
+</div></div>
+{% endblock %}

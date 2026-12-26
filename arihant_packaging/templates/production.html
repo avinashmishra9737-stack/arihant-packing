@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Production Entry | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">ADMIN ENTRY</p><h1>{{ 'Edit Production' if edit_row else 'Enter Production' }}</h1><p class="muted">Enter quantities in process order. The system validates each stage automatically.</p></div>
+    <a class="btn btn-outline-primary" href="{{ url_for('production_history') }}"><i class="fa-solid fa-clock-rotate-left"></i> Production History</a>
+</div>
+
+<form method="post" class="form-card production-form">
+    <div class="form-grid two">
+        <div><label>Date</label><input type="date" name="date" class="form-control" value="{{ edit_row.production_date if edit_row else today }}" required></div>
+        <div><label>Box Type</label><select name="box_type_id" class="form-select" required><option value="">Select box type</option>{% for b in boxes %}<option value="{{ b.id }}" {% if edit_row and edit_row.box_type_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+    </div>
+
+    <div class="stage-card stage-blue">
+        <div class="stage-head"><span class="stage-number">1</span><div><h3>Auto Plant</h3><small>First production stage</small></div></div>
+        <div class="form-grid three">
+            <div><label>Auto Planted</label><input id="auto_planted" name="auto_planted" type="number" min="0" class="form-control calc" value="{{ edit_row.auto_planted if edit_row else 0 }}" required></div>
+            <div><label>Waste</label><input id="auto_waste" name="auto_waste" type="number" min="0" class="form-control calc" value="{{ edit_row.auto_waste if edit_row else 0 }}" required></div>
+            <div><label>Missing</label><input id="auto_missing" name="auto_missing" type="number" min="0" class="form-control calc" value="{{ edit_row.auto_missing if edit_row else 0 }}" required></div>
+        </div>
+        <div class="calculation-box">
+    Available for Printing
+    <strong id="auto_available">0</strong>
+</div>
+    </div>
+
+   <div class="stage-card stage-cyan">
+    <div class="stage-head">
+        <span class="stage-number">2</span>
+        <div>
+            <h3>Printing</h3>
+            <small>Cannot exceed Auto Plant available quantity</small>
+        </div>
+    </div>
+
+    <div class="form-grid three">
+        <div>
+            <label>Printed</label>
+            <input
+                id="printed"
+                name="printed"
+                type="number"
+                min="0"
+                class="form-control calc"
+                value="{{ edit_row.printed if edit_row else 0 }}"
+                required
+            >
+        </div>
+
+        <div>
+            <label>Printing Waste</label>
+            <input
+                id="print_waste"
+                name="print_waste"
+                type="number"
+                min="0"
+                class="form-control calc"
+                value="{{ edit_row.print_waste if edit_row else 0 }}"
+                required
+            >
+        </div>
+
+        <div>
+            <label>Printing Missing</label>
+            <input
+                id="print_missing"
+                name="print_missing"
+                type="number"
+                min="0"
+                class="form-control calc"
+                value="{{ edit_row.print_missing if edit_row else 0 }}"
+                required
+            >
+        </div>
+    </div>
+
+    <div class="calculation-box">
+        Available for Gluing
+        <strong id="print_available">0</strong>
+    </div>
+</div>
+
+    <div class="stage-card stage-purple">
+        <div class="stage-head"><span class="stage-number">3</span><div><h3>Gluing</h3><small>Cannot exceed available quantity after Printing</small></div></div>
+        <div class="form-grid three">
+            <div><label>Glued</label><input id="glued" name="glued" type="number" min="0" class="form-control calc" value="{{ edit_row.glued if edit_row else 0 }}" required></div>
+            <div><label>Gluing Waste</label><input id="glue_waste" name="glue_waste" type="number" min="0" class="form-control calc" value="{{ edit_row.glue_waste if edit_row else 0 }}" required></div>
+            <div><label>Gluing Missing</label><input id="glue_missing" name="glue_missing" type="number" min="0" class="form-control calc" value="{{ edit_row.glue_missing if edit_row else 0 }}" required></div>
+        </div>
+        <div class="calculation-box">Available for Dispatch <strong id="glue_available">0</strong></div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-light" href="{{ url_for('production') }}">Clear</a>
+        <button class="btn btn-primary btn-lg"><i class="fa-solid fa-floppy-disk me-2"></i>{{ 'UPDATE PRODUCTION' if edit_row else 'SAVE PRODUCTION' }}</button>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getValue(id) {
+    const element = document.getElementById(id);
+    return Number(element.value) || 0;
+}
+
+function calculateProduction() {
+
+    // =========================
+    // 1. AUTO PLANT
+    // =========================
+    const autoPlanted = getValue("auto_planted");
+    const autoWaste = getValue("auto_waste");
+    const autoMissing = getValue("auto_missing");
+
+    const autoAvailable =
+        autoPlanted - autoWaste - autoMissing;
+
+    document.getElementById("auto_available").textContent =
+        Math.max(0, autoAvailable).toLocaleString();
+
+
+    // =========================
+    // 2. PRINTING
+    // =========================
+    const printed = getValue("printed");
+    const printWaste = getValue("print_waste");
+    const printMissing = getValue("print_missing");
+
+    // IMPORTANT:
+    // Printing available is based on PRINTED quantity.
+    const printAvailable =
+        printed - printWaste - printMissing;
+
+    document.getElementById("print_available").textContent =
+        Math.max(0, printAvailable).toLocaleString();
+
+
+    // =========================
+    // 3. GLUING
+    // =========================
+    const glued = getValue("glued");
+    const glueWaste = getValue("glue_waste");
+    const glueMissing = getValue("glue_missing");
+
+    // Gluing available is based on GLUED quantity.
+    const glueAvailable =
+        glued - glueWaste - glueMissing;
+
+    document.getElementById("glue_available").textContent =
+        Math.max(0, glueAvailable).toLocaleString();
+}
+
+
+// Recalculate whenever any production field changes
+document.querySelectorAll(".calc").forEach(function(input) {
+    input.addEventListener("input", calculateProduction);
+});
+
+
+// Calculate when page first opens
+calculateProduction();
+</script>
+{% endblock %}

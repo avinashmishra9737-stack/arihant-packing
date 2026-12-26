@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Dispatch History | Arihant Packaging{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">RECORDS</p><h1>Dispatch History</h1><p class="muted">Cumulative box movement by dispatch transaction.</p></div>{% if current_role=='admin' %}<a class="btn btn-primary" href="{{ url_for('dispatch') }}"><i class="fa-solid fa-plus"></i> New Dispatch</a>{% endif %}</div>
+<div class="panel-card table-card"><div class="table-responsive">
+<table class="table app-table align-middle">
+<thead><tr><th>Date</th><th>Box</th><th>Previous</th><th>New Production</th><th>Available</th><th>Dispatched</th><th>Remaining</th>{% if current_role=='admin' %}<th>Action</th>{% endif %}</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r.dispatch_date }}</td><td><span class="box-pill">{{ r.box_name }}</span></td><td>{{ "{:,}".format(r.opening_balance) }}</td><td>{{ "{:,}".format(r.new_production) }}</td><td>{{ "{:,}".format(r.available_quantity) }}</td><td class="text-success fw-semibold">{{ "{:,}".format(r.dispatched_quantity) }}</td><td class="fw-bold">{{ "{:,}".format(r.closing_balance) }}</td>
+{% if current_role=='admin' %}<td><form method="post" action="{{ url_for('delete_dispatch',record_id=r.id) }}" onsubmit="return confirm('Delete this dispatch record?')"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="8" class="empty-state">No dispatch records found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
